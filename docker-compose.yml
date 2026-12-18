@@ -1,0 +1,54 @@
+# Local stack: Postgres, a one-shot migration job, and the API.
+#   cp .env.example .env   # then change the secrets
+#   docker compose up -d --build
+# API docs: http://127.0.0.1:8001/docs
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp]
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: cms
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: cms
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:55432:5432"]  # loopback only: never exposed to the network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cms -d cms"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 256m
+    restart: unless-stopped
+
+  # Migrations run once, as their own step, before the API starts. Running
+  # them inside every API replica's startup would race when there are several.
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment: &app-env
+      CMS_DATABASE_URL: postgresql+asyncpg://cms:${POSTGRES_PASSWORD}@db:5432/cms
+      CMS_JWT_SECRET: ${CMS_JWT_SECRET:?set CMS_JWT_SECRET in .env}
+    depends_on:
+      db: {condition: service_healthy}
+    <<: *hardening
+    mem_limit: 192m
+    restart: "no"
+
+  api:
+    build: .
+    environment: *app-env
+    ports: ["127.0.0.1:8001:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    <<: *hardening
+    mem_limit: 256m
+    restart: unless-stopped
+
+volumes:
+  pgdata:
