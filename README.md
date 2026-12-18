@@ -1,4 +1,4 @@
-# PVR CMS
+# OpsCMS
 
 A headless content management system: one place for the runbooks, design
 records and incident reports of several projects
@@ -7,7 +7,7 @@ OpsAgent), served over a REST API with roles, an editorial workflow, full
 history and full-text search.
 
 ```
-             ┌──────────────── PVR CMS ────────────────┐
+             ┌──────────────── OpsCMS ─────────────────┐
  browser /   │ FastAPI  ─▶  workflow rules  ─▶  SQLAlchemy │──▶ PostgreSQL 17
  DocuMind /  │ (JWT auth,   (who may read,      (async,    │    full-text search,
  OpsAgent ──▶│  validation)  edit, publish)    versioned) │    revisions

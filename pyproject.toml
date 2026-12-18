@@ -1,5 +1,5 @@
 [project]
-name = "pvr-cms"
+name = "opscms"
 version = "0.1.0"
 description = "Headless CMS shared by the AegisScale, DocuMind and OpsAgent projects"
 requires-python = ">=3.12"

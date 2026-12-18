@@ -57,7 +57,7 @@ services:
 
 networks:
   platform:
-    name: pvr-platform
+    name: ops-platform
 
 volumes:
   pgdata:

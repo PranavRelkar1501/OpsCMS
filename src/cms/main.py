@@ -23,7 +23,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         await engine.dispose()
 
-    app = FastAPI(title="PVR CMS", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="OpsCMS", version="0.1.0", lifespan=lifespan)
     app.dependency_overrides[get_settings] = lambda: settings
     app.include_router(auth_users.router)
     app.include_router(content.router)
