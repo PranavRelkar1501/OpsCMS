@@ -44,11 +44,20 @@ services:
     build: .
     environment: *app-env
     ports: ["127.0.0.1:8001:8000"]
+    networks:
+      default: {}
+      # Shared with DocuMind and OpsAgent, which call this API as http://cms:8000.
+      # Only the API joins it: the database stays private to this stack.
+      platform: {aliases: [cms]}
     depends_on:
       migrate: {condition: service_completed_successfully}
     <<: *hardening
     mem_limit: 256m
     restart: unless-stopped
+
+networks:
+  platform:
+    name: pvr-platform
 
 volumes:
   pgdata:
