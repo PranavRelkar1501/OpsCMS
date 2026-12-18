@@ -1,0 +1,11 @@
+# Runtime dependencies of the CMS image. Lock with scripts/lock.sh.
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg
+alembic
+pydantic-settings
+email-validator
+pyjwt
+pwdlib[argon2]
+python-multipart
